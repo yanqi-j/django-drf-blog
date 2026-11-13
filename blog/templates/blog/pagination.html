@@ -1,0 +1,77 @@
+{% if is_paginated %}
+<div class="text-center pagination" style="width: 100%">
+  <ul>
+    {# 上一页 #}
+    {% if page_obj.has_previous %}
+      <li><a href="?page={{ page_obj.previous_page_number }}" class="prev">&lsaquo;&lsaquo;</a></li>
+    {% else %}
+      <li><span class="disabled prev">&lsaquo;&lsaquo;</span></li>
+    {% endif %}
+
+    {# 第1页 #}
+    <li {% if page_obj.number == 1 %}class="current"{% endif %}>
+      <a href="?page=1">1</a>
+    </li>
+
+    {# 左边省略号 #}
+    {% if page_obj.number > 3 %}
+      <li><span>...</span></li>
+    {% endif %}
+
+    {# 当前页前后2页 #}
+    {% for p in page_obj.paginator.page_range %}
+      {% if p > page_obj.number|add:-2 and p < page_obj.number|add:2 and p != 1 and p != page_obj.paginator.num_pages %}
+        <li {% if page_obj.number == p %}class="current"{% endif %}>
+          <a href="?page={{ p }}">{{ p }}</a>
+        </li>
+      {% endif %}
+    {% endfor %}
+
+    {# 右边省略号 #}
+    {% if page_obj.number < page_obj.paginator.num_pages|add:-2 %}
+      <li><span>...</span></li>
+    {% endif %}
+
+    {# 最后一页 #}
+    {% if page_obj.paginator.num_pages != 1 %}
+      <li {% if page_obj.number == page_obj.paginator.num_pages %}class="current"{% endif %}>
+        <a href="?page={{ page_obj.paginator.num_pages }}">{{ page_obj.paginator.num_pages }}</a>
+      </li>
+    {% endif %}
+
+    {# 下一页 #}
+    {% if page_obj.has_next %}
+      <li><a href="?page={{ page_obj.next_page_number }}" class="next">&rsaquo;&rsaquo;</a></li>
+    {% else %}
+      <li><span class="disabled next">&rsaquo;&rsaquo;</span></li>
+    {% endif %}
+  </ul>
+</div>
+{% endif %}
+
+{% comment %} {# 这是单独的分页文件 #}
+{% if is_paginated %}
+<div class="text-center pagination" style="width: 100%">
+  <ul>
+    {% if page_obj.has_previous %}
+      <li><a href="?page={{ page_obj.previous_page_number }}" class="prev">&lsaquo;&lsaquo;</a></li>
+    {% else %}
+      <li><span class="disabled prev">&lsaquo;&lsaquo;</span></li>
+    {% endif %}
+
+    {% for page in page_obj.paginator.page_range %}
+      {% if page == page_obj.number %}
+        <li class="current"><a href="#">{{ page }}</a></li>
+      {% else %}
+        <li><a href="?page={{ page }}" class="page">{{ page }}</a></li>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <li><a href="?page={{ page_obj.next_page_number }}" class="next">&rsaquo;&rsaquo;</a></li>
+    {% else %}
+      <li><span class="disabled next">&rsaquo;&rsaquo;</span></li>
+    {% endif %}
+  </ul>
+</div>
+{% endif %} {% endcomment %}

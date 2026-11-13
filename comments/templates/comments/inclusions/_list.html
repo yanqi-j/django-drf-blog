@@ -1,0 +1,65 @@
+{% load comments_extras %}
+<h3>评论列表，共 <span>{{ comment_count }}</span> 条评论</h3>
+<ul class="comment-list list-unstyled">
+  {% for comment in comment_list %}
+    <li class="comment-item mb-4 p-3 border rounded">
+      <span class="nickname fw-bold">{{ comment.name }}</span>
+      <time class="submit-date text-muted ms-2" datetime="{{ comment.created_time }}">
+        {{ comment.created_time }}
+      </time>
+      <div class="text mt-2 mb-2">
+        {{ comment.text|linebreaks }}
+      </div>
+      <!-- 回复按钮 -->
+      <button onclick="toggleReply({{ comment.id }})" class="btn btn-sm btn-outline-secondary">
+        回复
+      </button>
+      
+      <!-- 回复表单（隐藏） -->
+      <div id="reply-form-{{ comment.id }}" style="display:none; margin-top:10px;">
+        <form method="post" action="{% url 'comments:comment' post.pk %}">
+          {% csrf_token %}
+          <!-- 自动填充 名字（隐藏） -->
+          <input type="hidden" name="name" value="{{ post.author }}">
+          
+          <!-- 自动填充 邮箱（隐藏） -->
+          <input type="hidden" name="email" value="test@example.com">
+
+          <!-- 只显示评论框 -->
+          <textarea 
+            name="text" 
+            class="form-control mb-2" 
+            rows="2" 
+            placeholder="回复 {{ comment.name }}..."></textarea>
+          <!-- 父评论ID -->  
+          <input type="hidden" name="parent_id" value="{{ comment.id }}">
+          <button type="submit" class="btn btn-sm btn-primary">提交回复</button>
+        </form>
+      </div>
+
+      <!-- 展示该评论的所有回复（楼中楼缩进） -->
+      {% get_comment_replies comment as replies %}
+      {% for reply in replies %}
+      <div style="margin-left: 40px; margin-top: 10px; padding-left: 15px; border-left: 3px solid #eee;">
+        <span class="nickname fw-bold">{{ reply.name }}</span>
+        <small class="text-muted ms-1">回复 {{ comment.name }}</small>
+        <time class="text-muted ms-2" datetime="{{ reply.created_time }}">
+          {{ reply.created_time }}
+        </time>
+        <div class="text mt-1 mb-1">
+          {{ reply.text|linebreaks }}
+        </div>
+      </div>
+      {% endfor %}
+    </li>
+  {% empty %}
+    暂无评论
+  {% endfor %}
+</ul>
+
+<script>
+function toggleReply(commentId) {
+  let f = document.getElementById("reply-form-" + commentId);
+  f.style.display = f.style.display === "none" ? "block" : "none";
+}
+</script>

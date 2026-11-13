@@ -1,0 +1,168 @@
+# 本地图书馆项目
+
+## 一、创建Django项目
+
+### 1.创建locallibrary项目
+
+首先打开命令行工具，进入你想要创建 Django 应用的地方，为新网站创建一个文件夹locallibrary。用 cd 命令进入文件夹：
+
+```python 
+mkdir locallibrary
+cd locallibrary
+```
+
+在当前目录（locallibrary）下创建虚拟环境：
+
+```python
+python3.12 -m venv .venv
+```
+
+激活虚拟环境：
+
+```python
+source .venv/bin/activate
+```
+
+激活成功后，会出现（venv）标志。
+
+**==以上内容也可以用pycharm完成==**
+
+安装Django：
+
+```python
+pip install django
+```
+
+用`django-admin startproject`命令创建新项目，并进入该文件夹：
+
+```python 
+django-admin startproject locallibrary .
+```
+
+==**注意：末尾有个 . ,表示当前目录创建，不嵌套文件夹**==
+
+`django-admin`工具会创建如下所示的文件夹结构:
+
+```python
+locallibrary/
+		.venv
+    manage.py
+    locallibrary/
+        settings.py
+        urls.py
+        wsgi.py
+        asgi.py
+```
+
+### 2.创建catalog应用
+
+```python
+python manage.py startapp catalog
+```
+
+执行命令后的文件夹结构如下所示:
+
+```python
+locallibrary/
+    manage.py
+    locallibrary/
+    catalog/
+        admin.py
+        apps.py
+        models.py
+        tests.py
+        views.py
+        urls.py
+        __init__.py
+        migrations/
+```
+
+注意：在catalog下，再创建一个urls.py，便于以后url管理。
+
+### 3.注册catalog应用
+
+打开项目设置文件 **locallibrary/locallibrary/settings.py** 找到 `INSTALLED_APPS` 列表里的定义。如下所示，在列表的最后添加新的一行。
+
+```python
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'catalog.apps.CatalogConfig',
+]
+```
+
+### 4.配置数据库
+
+在这个项目里，我们使用 SQLite。因为在展示用的数据库中，我们不会有很多并发存取的行为。同时，也因为 SQLite 不需要额外的配置工作。在**settings.py**里配置数据库：
+
+```python
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
+}
+```
+
+### 5.其他项目设置
+
+settings.py 里还包括其他的一些设置，现在只需要改变时区、语言：
+
+```python
+LANGUAGE_CODE = 'zh-hans'
+TIME_ZONE = 'Asia/Shanghai'
+```
+
+有两个设置你现在不会用到，不过你应该留意：
+
+- `SECRET_KEY`. 这个密匙值是 Django 网站安全策略的一部分。如果在开发环境中没有包好这个密匙，把代码投入生产环境时最好用不同的密匙代替。（可能从环境变量或文件中读取）。
+
+- `DEBUG`. 这个会在 debug 日志里输出错误信息，而不是输入 HTTP 的返回码。在生产环境中，它应设置为 false，因为输出的错误信息会帮助想要攻击网站的人。
+
+### 6.链接URL
+
+将应用catalog，加入urls.py：
+
+```python
+from django.urls import path,include
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('catalog/',include('catalog.urls')),
+] 
+```
+
+注意：现在让我们把网站的根 URL(例：`127.0.0.1:8000`) 重定向到该 URL：`127.0.0.1:8000/catalog/`; 这是我们将在这个项目中使用的唯一应用程序，所以我们最好这样做。为了完成这个目标，我们将使用一个特殊的视图函数 (`RedirectView`), 当在 `path()` 函数中指定的 URL 模式匹配时（在这个例子中是根 URL），它将新的相对 URL 作为其第一个参数重定向到（`/catalog/`）。
+
+```python
+from django.views.generic import RedirectView
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('catalog/',include('catalog.urls')),
+    path('',RedirectView.as_view(url='/catalog/')),
+
+]
+```
+
+Django 默认不提供 CSS, JavaScript, 和图片等静态文件，可以通过添加以下，在开发期间启用静态文件的服务。
+
+```python
+from django.conf import settings
+from django.conf.urls.static import static
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('catalog/', include('catalog.urls')),
+    path('', RedirectView.as_view(url='/catalog/', permanent=True)),
+] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+```
+
+### 7.运行
+
+```
+python manage.py runserver
+```
+
+## 

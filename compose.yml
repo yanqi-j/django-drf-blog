@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: myblog-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: myblog
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d myblog"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: myblog-redis
+    ports:
+      - "127.0.0.1:6379:6379"
+
+  web:
+    build: .
+    container_name: myblog-web
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+      DJANGO_DEBUG: "False"
+      DJANGO_ALLOWED_HOSTS: "*"
+      DJANGO_HTTPS: "False"
+      DB_NAME: myblog
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_HOST: postgres          # 服务名 = 容器间 DNS，不是 127.0.0.1
+      DB_PORT: "5432"
+      REDIS_URL: redis://redis:6379/1
+    depends_on:
+      postgres:
+        condition: service_healthy   # 等 pg_isready 通过，不只是进程起来
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  pg-data:
+    external: true   # 复用已存在的数据卷，重建容器不丢数据

@@ -1,0 +1,15 @@
+{% extends 'blog/base.html' %}
+{% load comments_extras %}
+
+{% block main %}
+ <div class="card mb-4">
+    <div class="card-body">
+      <h3>评论预览 & 发表</h3>
+      {% show_comment_form post form %}
+    </div>
+  </div>
+
+  <!-- 显示评论列表 -->
+  {% show_comments post %}
+
+{% endblock main %}

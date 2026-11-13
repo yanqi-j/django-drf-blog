@@ -1,0 +1,60 @@
+{% extends 'blog/base.html' %}
+{% load comments_extras %}
+{% block main %}
+<article class="post post-{{ post.pk }}">
+  <header class="entry-header">
+    <h1 class="entry-title">{{ post.title }}</h1>
+    <div class="entry-meta">
+      <span class="post-category"><a href="#">{{ post.category.name }}</a></span>
+      <span class="post-date"><a href="#"><time class="entry-date" datetime="{{ post.created_time|date:"Y-m-d" }}">{{ post.created_time|date:"Y-m-d" }}</time></a></span>
+      <span class="post-author"><a href="#">{{ post.author }}</a></span>
+      <span class="comments-link"><a href="#comment-area">{{ post.comment_set.count }} 评论</a></span>
+      <span class="views-count"><a href="#">{{ post.views }} 阅读</a></span>
+    </div>
+  </header>
+  <div class="entry-content clearfix">
+    {{ post.body_html|safe }}
+  </div>
+</article>
+{# ====================== 上一篇 / 下一篇  ====================== #}
+<div class="post-near-nav" style="margin-top:30px; margin-bottom:20px; display:flex; justify-content:space-between;">
+  <div class="prev-post">
+    {% if post.get_prev_post %}
+      <a href="{{ post.get_prev_post.get_absolute_url }}" style="padding:8px 16px; border:1px solid #eee; border-radius:4px;">
+        ← 上一篇：{{ post.get_prev_post.title }}
+      </a>
+    {% else %}
+      <span style="color:#999;">没有上一篇了</span>
+    {% endif %}
+  </div>
+
+  <div class="next-post">
+    {% if post.get_next_post %}
+      <a href="{{ post.get_next_post.get_absolute_url }}" style="padding:8px 16px; border:1px solid #eee; border-radius:4px;">
+        下一篇：{{ post.get_next_post.title }} →
+      </a>
+    {% else %}
+      <span style="color:#999;">没有下一篇了</span>
+    {% endif %}
+  </div>
+</div>
+
+<section class="comment-area" id="comment-area">
+  <hr>
+  <h3>发表评论</h3>
+  {% show_comment_form post %}
+  <div class="comment-list-panel">
+    {% show_comments post%}
+  </div>
+</section>
+
+{% endblock main %}
+
+{% block toc %}
+  {% if post.toc %}
+  <div class="widget widget-toc">
+    <h3 class="widget-title">目录</h3>
+    {{ post.toc|safe }}
+  </div>
+  {% endif %}
+{% endblock toc %}
