@@ -253,7 +253,6 @@ python manage.py test -v 2
 7. **SQLite → PostgreSQL 迁移（已完成）**：三个坑。① `POSTGRES_PASSWORD` 传空字符串时官方镜像判定为「未设密码」并直接退出，本地要么给真实密码，要么 `POSTGRES_HOST_AUTH_METHOD=trust`（等同无密码，必须配合 `-p 127.0.0.1:5432:5432` 不对外暴露）；② `POSTGRES_DB`/`POSTGRES_USER` 只在数据目录为空时生效，卷里已有数据后再改环境变量无效，重置要 `docker volume rm`；③ macOS 下用绑定挂载 `./data:/var/lib/postgresql/data` 会因容器内 uid 与本地目录 owner 不匹配报 `Permission denied`，改用命名卷 `pg-data` 由 Docker 托管权限。代码层只需把 `DATABASES` 的 engine 换成 `django.db.backends.postgresql` 并装 `psycopg[binary]`，SQLite 的迁移记录不会带过来，需从零 `migrate`。
 8. **Compose 上手的三个坑**：① 从手动 `docker run` 切到 Compose 报 `Conflict. The container name "/myblog-redis" is already in use`——`docker stop` 只停容器不释放名字，必须先 `docker rm -f`；② 容器里 `DB_HOST`/`REDIS_URL` 写 `127.0.0.1` 会指向容器自身，必须用服务名（`postgres` / `redis`）；③ 别给 `web` 挂 `.:/app`，本地空目录会盖住镜像里 `collectstatic` 的产物导致静态文件 404——已在 Dockerfile 构建期生成静态文件，运行时不挂载。
 9. **端口映射后客户端 IP 失真**：压测时 Redis 里的 key 是 `throttle_comment_post_192.168.65.1`（Docker Desktop 网关），而非访客真实 IP。原因是请求经 `-p 8000:8000` 转发后 `REMOTE_ADDR` 变成网关地址，**所有访客共用同一个限流桶**。生产需由 Nginx 透传 `X-Forwarded-For` 并设置 `NUM_PROXIES`，否则匿名限流会互相影响。
-10. **Docker Hub 拉取极慢**：`python:3.12-slim` 基础镜像层耗时 800s+。解法是 Docker Desktop → Settings → Docker Engine 配 `registry-mirrors`（如 `https://docker.m.daocloud.io`），或先 `docker pull` 再 tag；同理 pip 可在 Dockerfile 里加 `-i https://pypi.tuna.tsinghua.edu.cn/simple`。
 
 ## 已知限制与后续计划
 
